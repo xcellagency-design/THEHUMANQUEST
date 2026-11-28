@@ -1,0 +1,29 @@
+{
+ "file": "THSQ_EP007_short2_paid-daily-spent-by-noon.mp4",
+ "kind": "short",
+ "status": "pass",
+ "fail": [],
+ "warn": [],
+ "measured": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 15.9,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "v_dur": 15.9,
+  "a_dur": 15.893,
+  "black": [],
+  "freeze": [],
+  "silence": [],
+  "lufs": -17.3,
+  "true_peak": -2.1,
+  "speech": {
+   "similarity": 1.0,
+   "extra_words_at_end": 0,
+   "caption_drift_median": 0.192,
+   "caption_drift_p90": 0.518,
+   "heard": "a woman who was a child that year remembered her father a teacher being paid every day he came home at noon with a briefcase full of notes and her mother ran straight to the grocer often the grocer had just pulled down his shutters lunch break he used it to change the price tags"
+  }
+ }
+}

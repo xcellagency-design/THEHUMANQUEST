@@ -1,0 +1,31 @@
+{
+ "file": "THSQ_EP007_short3_money-made-out-in-bacon.mp4",
+ "kind": "short",
+ "status": "warn",
+ "fail": [],
+ "warn": [
+  "1 spoken word(s) after the script ends (next line leaking in)"
+ ],
+ "measured": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 15.5,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "v_dur": 15.5,
+  "a_dur": 15.488,
+  "black": [],
+  "freeze": [],
+  "silence": [],
+  "lufs": -17.2,
+  "true_peak": -2.1,
+  "speech": {
+   "similarity": 0.921,
+   "extra_words_at_end": 1,
+   "caption_drift_median": 0.258,
+   "caption_drift_p90": 0.837,
+   "heard": "more than 5 800 towns municipalities and companies issue their own emergency money and some of it isnt in marx at all there are notes made out in rye in coal in sugar in bacon so thats the answer things food coal anything but marx"
+  }
+ }
+}

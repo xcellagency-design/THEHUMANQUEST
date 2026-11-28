@@ -1,0 +1,29 @@
+{
+ "file": "THSQ_EP007_short5_a-mark-for-every-second.mp4",
+ "kind": "short",
+ "status": "pass",
+ "fail": [],
+ "warn": [],
+ "measured": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 30.2,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "v_dur": 30.2,
+  "a_dur": 30.186,
+  "black": [],
+  "freeze": [],
+  "silence": [],
+  "lufs": -17.3,
+  "true_peak": -2.0,
+  "speech": {
+   "similarity": 0.919,
+   "extra_words_at_end": 0,
+   "caption_drift_median": 0.222,
+   "caption_drift_p90": 0.698,
+   "heard": "mid october a printers wife in berlin betty skollum writes to her son a loaf is 540 million today tomorrow shes sure double eight days later she writes again its lucky she says were in the business of printing money then the bread prices it climbs 900 million 2 5 billion 5 5 billion two days earlier as one history quotes him the british ambassador does a sum at 60 billion marks to the pound thats about one mark for every second since the birth of christ"
+  }
+ }
+}

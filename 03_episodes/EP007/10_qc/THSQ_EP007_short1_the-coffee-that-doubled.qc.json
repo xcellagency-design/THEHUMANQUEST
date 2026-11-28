@@ -1,0 +1,29 @@
+{
+ "file": "THSQ_EP007_short1_the-coffee-that-doubled.mp4",
+ "kind": "short",
+ "status": "pass",
+ "fail": [],
+ "warn": [],
+ "measured": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 23.166667,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "v_dur": 23.166667,
+  "a_dur": 23.146,
+  "black": [],
+  "freeze": [],
+  "silence": [],
+  "lufs": -17.4,
+  "true_peak": -1.9,
+  "speech": {
+   "similarity": 0.903,
+   "extra_words_at_end": 0,
+   "caption_drift_median": 0.264,
+   "caption_drift_p90": 0.663,
+   "heard": "in early august the scholar victor cl emperor notes down what happened to his wife on the way home from holiday in a waiting room she orders a coffee the board says 6 000 marks while she drinks it the price disappears the waiter asks for 12 000 she says the board said six oh says the waiter you were here during the old price then pay 6 000 civilization holds at one table"
+  }
+ }
+}

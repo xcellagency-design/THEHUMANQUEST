@@ -1,0 +1,29 @@
+{
+ "file": "THSQ_EP007_short4_a-savings-book-in-bread.mp4",
+ "kind": "short",
+ "status": "pass",
+ "fail": [],
+ "warn": [],
+ "measured": {
+  "has_video": true,
+  "has_audio": true,
+  "duration": 26.633333,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "v_dur": 26.633333,
+  "a_dur": 26.624,
+  "black": [],
+  "freeze": [],
+  "silence": [],
+  "lufs": -17.1,
+  "true_peak": -2.1,
+  "speech": {
+   "similarity": 0.967,
+   "extra_words_at_end": 0,
+   "caption_drift_median": 0.267,
+   "caption_drift_p90": 0.777,
+   "heard": "back to the savings book 40 kilos of bread in january in june 7 kilos in july not quite 3 in september 6 or 7 grams a crumb at the end of september the banks in one bavarian town put a notice in the local paper no more transactions under 50 million marks your book says 10 000 youre not alone the german historical museum says it flatly savings were wiped out the savings of generations"
+  }
+ }
+}

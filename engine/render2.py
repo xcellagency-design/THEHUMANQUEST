@@ -35,7 +35,14 @@ def frame(fi,cache={}):
         else: cache["prev"]=set()
         cache["j"]=j
     setg(fi,t,j,t-ST[j][0]); T.PREV=cache["prev"]; T.CUR=set()
-    im=FN[j]().im
+    try: im=FN[j]().im
+    except Exception as e:   # a drawing that cannot be made at this instant of its arrival (a size of 0, a box turned inside out): draw it a moment later and note it
+        im=None
+        for dt in (0.034,0.067,0.1,0.2,0.4):
+            try: setg(fi,t,j,t-ST[j][0]+dt); T.PREV=cache["prev"]; T.CUR=set(); im=FN[j]().im; break
+            except Exception: pass
+        open("fallback.log","a").write(f"{fi} still {j} {getattr(FN[j],'scene','?')} {e!r}\n")
+        if im is None: raise
     g=G[j]; gd=GE[g]-ST[g][0]; zmax=1+min(0.055,0.02*gd); p=T.GP; z=1+(zmax-1)*(p if g%4!=3 else 1-p)
     fx=0; fy=0
     cw,ch=W*S/z,H*S/z; cx=W*S/2+fx*(W*S-cw)/2; cy=H*S/2+fy*(H*S-ch)/2

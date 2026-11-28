@@ -1,0 +1,7 @@
+[
+ {"n": 1, "units": [27, 31], "title": "THE COFFEE\nTHAT DOUBLED", "slug": "the-coffee-that-doubled", "cover_unit": 29},
+ {"n": 2, "units": [14, 16], "title": "PAID DAILY,\nSPENT BY NOON", "slug": "paid-daily-spent-by-noon", "cover_unit": 16},
+ {"n": 3, "units": [41, 43], "title": "MONEY MADE OUT\nIN BACON", "slug": "money-made-out-in-bacon", "cover_unit": 42},
+ {"n": 4, "units": [46, 49], "title": "A SAVINGS BOOK,\nCOUNTED IN BREAD", "slug": "a-savings-book-in-bread", "cover_unit": 47},
+ {"n": 5, "units": [55, 58], "title": "A MARK FOR\nEVERY SECOND", "slug": "a-mark-for-every-second", "cover_unit": 58}
+]

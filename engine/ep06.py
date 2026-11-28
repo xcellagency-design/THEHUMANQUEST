@@ -792,17 +792,18 @@ def ale(k):
     c = C(EV); tag(c, "SNORRI'S ACCOUNT")
     if k == 1:
         c.sack(420, 800, 2.0, t="GRAIN"); q = T.ease(T.LP*1.3); arrow(c, 620, 640, lerp(620, 860, q), 640, RED, 14, 44); c.barrel(1060, 820, 2.0); c.text(1060, 900, "ALE", 80, NAVY)
-        c.text(1560, 430, "OR PAY\nA FINE", 110, RED); c.moneybag(1560, 900, 1.2); L(c, "BREWED FROM A MEASURE OF GRAIN", 200, 960, 62, bg=MARI); return c
+        c.text(1560, 430, "OR PAY\nA FINE", 110, RED); c.pennies(1440, 800, 9, 30, 5); L(c, "BREWED FROM A MEASURE OF GRAIN", 200, 960, 62, bg=MARI); return c
     lv = lerp(1.0, .1, T.LP); c.barrel(620, 900, 2.6, lid=False); c.rect(620-104, 900-360*lv-24, 620+104, 900-24, (214, 160, 70), None); c.text(1300, 500, "KEEP THE FEAST", 100, NAVY); c.text(1300, 680, "FOR AS LONG AS\nTHE ALE LASTS", 80); return c
 def litres(k):
     c = C(EV)
-    if k == 0: c.sack(700, 860, 2.6, t="GRAIN"); c.text(1320, 480, "THE TRANSLATIONS:", 70, NAVY); c.text(1320, 640, "A MEASURE\nOF GRAIN", 110, RED); return c
+    if k == 0: c.barrel(640, 880, 2.6); c.text(1320, 480, "ONE TRANSLATION:", 70, NAVY); c.text(1320, 640, "A MEASURE\nOF ALE", 110, RED); return c
     if k == 1:
-        c.poly([(500, 900), (460, 420), (1060, 420), (1020, 900)], PLANK, INK, 8); c.rect(490, 470, 1030, 890, (226, 196, 120), None)
-        for i in range(1, 8): c.line([(500+i*65, 430), (504+i*64, 890)], 4, PLANKD, False)
-        c.line([(440, 560), (1080, 560)], 12, (84, 78, 74), False); c.line([(450, 800), (1070, 800)], 12, (84, 78, 74), False)
-        c.text(1480, 480, "ABOUT\n16 LITRES", 110, NAVY); c.text(1480, 760, "ROUGHLY\n4 GALLONS", 70); L(c, "A MEASURE, BY ONE ESTIMATE", 190, 960, 60, bg=MARI); return c
-    c.barrel(640, 880, 2.6); c.text(1320, 480, "SOME RETELLINGS:", 70, NAVY); c.text(1320, 640, "16 LITRES\nOF ALE", 110); return c
+        c.sack(420, 840, 2.0, t="GRAIN"); q = T.ease(T.LP*1.3); arrow(c, 620, 680, lerp(620, 860, q), 680, RED, 14, 44); c.barrel(1060, 860, 2.0)
+        c.text(1500, 560, "ALE MADE\nFROM A MEASURE\nOF GRAIN", 78, NAVY); L(c, "ITS TRANSLATORS' NOTE", 190, 960, 60, bg=MARI); return c
+    c.poly([(500, 900), (460, 420), (1060, 420), (1020, 900)], PLANK, INK, 8); c.rect(490, 470, 1030, 890, (226, 196, 120), None)
+    for i in range(1, 8): c.line([(500+i*65, 430), (504+i*64, 890)], 4, PLANKD, False)
+    c.line([(440, 560), (1080, 560)], 12, (84, 78, 74), False); c.line([(450, 800), (1070, 800)], 12, (84, 78, 74), False)
+    c.text(1480, 440, "ABOUT\n16 LITRES", 110, NAVY); c.text(1480, 690, "ROUGHLY\n4 GALLONS", 70); c.text(1480, 880, "THE MEASURE\nPROBABLY VARIED", 50, (110, 100, 88)); L(c, "THAT AMOUNT OF ALE, BY ONE ESTIMATE", 190, 960, 60, bg=MARI); return c
 def popular(k=0):
     c = hall(fire=0, hole="night", smoke=.4, fy=0, posts=()); c.da.ellipse([200*S, 200*S, 1700*S, 1500*S], fill=(255, 190, 90, 50))
     for i, (x, w_, col) in enumerate(((440, False, "brown"), (960, True, "green"), (1480, False, "red"))):
@@ -1166,7 +1167,7 @@ U = [
  ("He says it started on midwinter night and ran for three nights.", [F(nights3)]),
  ("He also says a king of about your time, Hawkon the Good, ordered Yule moved to the same time as Christmas.", [F(hakon, 0), F(hakon, 1)]),
  ("And that everyone had to have ale for it, brewed from a measure of grain, or pay a fine. And keep the feast for as long as the ale lasted.", [F(ale, 0), F(ale, 1), F(ale, 2)]),
- ("The translations say a measure of grain. By one estimate a measure was about sixteen litres, roughly four gallons. Some retellings make it sixteen litres of ale.", [F(litres, 0), F(litres, 1), F(litres, 2)]),
+ ("One modern translation has a measure of ale, and its translators add a note: the ale made from a measure of grain. That amount of ale has been estimated at about sixteen litres, roughly four gallons, though the measure probably varied.", [F(litres, 0), F(litres, 1), F(litres, 1), F(litres, 2), F(litres, 2)]),
  ("As laws go, it's a popular one.", [F(popular)]),
  ("The Christian part was less popular. In the same saga, farmers make the king eat horse liver at a Yule feast.", [F(liver, 0), F(liver, 1), F(liver, 2)]),
  ("Now look who's at the table. The raiders. Home for the winter.", [F(raiders, 0), F(raiders, 1)]),

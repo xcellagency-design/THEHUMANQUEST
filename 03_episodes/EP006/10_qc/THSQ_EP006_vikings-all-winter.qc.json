@@ -1,5 +1,5 @@
 {
- "file": "THSQ_EP006_vikings-all-winter.mp4",
+ "file": "THSQ_EP006_vikings-all-winter_r2.mp4",
  "kind": "long",
  "status": "pass",
  "fail": [],
@@ -7,16 +7,16 @@
  "measured": {
   "has_video": true,
   "has_audio": true,
-  "duration": 513.366667,
+  "duration": 517.5,
   "width": 1920,
   "height": 1080,
   "fps": 30.0,
-  "v_dur": 513.366667,
-  "a_dur": 513.354,
+  "v_dur": 517.5,
+  "a_dur": 517.497,
   "black": [],
   "freeze": [],
   "silence": [],
-  "lufs": -17.4,
+  "lufs": -17.3,
   "true_peak": -1.6
  }
 }

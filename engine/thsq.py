@@ -9,8 +9,8 @@ SAND=(238,212,158); DSAND=(214,180,120); SKY=(202,230,234); GREY=(206,194,174); 
 MUD=(178,132,92); WHITE=(255,255,255); BARLEY=(222,196,104); DUSK=(74,84,120); PINK=(236,170,150)
 _F = {}
 def FONT(size, name="PatrickHandSC-Regular.ttf"):
-    k = (name, int(size))
-    if k not in _F: _F[k] = ImageFont.truetype(FDIR + name, int(size))
+    k = (name, max(1, int(size)))   # a label that is still growing in can ask for size 0
+    if k not in _F: _F[k] = ImageFont.truetype(FDIR + name, k[1])
     return _F[k]
 
 def rr_pts(cx, cy, w, h, r, n=6):
@@ -1477,3 +1477,317 @@ def snowfall(s, n=70, t=0.0, seed=0, big=5):
     for i in range(n):
         j = i+seed*17; x = (j*211+int(t*46)+int(34*math.sin(t*.9+j))) % W; y = (j*137+int(t*(110+j % 5*14))) % H; r = big*(.6+(j % 4)*.2)
         d.ellipse([(x-r)*S, (y-r)*S, (x+r)*S, (y+r)*S], fill=(255, 255, 255, 225) if hasattr(s, "da") else WHITE)
+
+# ================= EP007 kit: Berlin, 1923 (new methods only; nothing above is changed) =================
+RYE = (156, 104, 62); RYED = (112, 72, 46); CRUMBC = (226, 190, 132); NOTEC = (226, 218, 190); NOTED = (132, 122, 96); RENTC = (168, 184, 152); SHUTC = (156, 156, 150); STUCCO = (222, 208, 180)
+TRAMC = (236, 206, 110); CABC = (58, 58, 66); CHEESEC = (240, 204, 96); HAMC = (206, 120, 110); PIANOC = (74, 52, 44); PRESSC = (92, 100, 116); PAVEB = (190, 186, 180); SPARC = (58, 104, 86)
+TENC = [(214, 200, 176), (198, 172, 152), (208, 188, 150), (186, 178, 170), (204, 164, 134)]
+
+@_kit
+def tenement(s, x, y, w=380, h=430, col=STUCCO, floors=4, lit=None, glass=(126, 140, 162), base=0):
+    """A Berlin tenement block standing on y with its left edge at x: rows of tall windows under a cornice.
+    lit = None (day, plain glass) or a set of window numbers that are lit (the rest are dark). base = height left blank at street level."""
+    dk = tuple(int(v*.84) for v in col); s.rect(x, y-h, x+w, y, col, INK, 7); s.rect(x-8, y-h-20, x+w+8, y-h+8, dk, INK, 6)
+    n = max(2, int(w//96)); fh = (h-40-base)/floors; i = 0
+    for f in range(floors):
+        for j in range(n):
+            wx = x+w*(j+.5)/n; wy = y-h+36+f*fh; g = glass if lit is None else ((252, 226, 140) if i in lit else (52, 56, 80))
+            s.rect(wx-23, wy, wx+23, wy+fh*.62, g, INK, 4); s.line([(wx, wy), (wx, wy+fh*.62)], 3); s.rect(wx-29, wy+fh*.62, wx+29, wy+fh*.62+9, dk, INK, 3); i += 1
+    return i
+
+@_kit
+def ryeloaf(s, x, y, k=1.0, col=RYE):
+    """A long rye loaf lying on y, centred on x."""
+    s.ell(x-84*k, y-70*k, x+84*k, y, col, INK, max(3, 6*k))
+    for i in (-1, 0, 1): s.line([(x+i*40*k-12*k, y-56*k), (x+i*40*k+12*k, y-22*k)], max(2, 5*k), CRUMBC)
+
+@_kit
+def breadslice(s, x, y, k=1.0):
+    """One slice of rye bread standing on y."""
+    s.poly([(x-50*k, y), (x-56*k, y-70*k), (x-30*k, y-104*k), (x+30*k, y-104*k), (x+56*k, y-70*k), (x+50*k, y)], CRUMBC, RYE, max(4, 9*k)); s.poly([(x-50*k, y), (x-56*k, y-70*k), (x-30*k, y-104*k), (x+30*k, y-104*k), (x+56*k, y-70*k), (x+50*k, y)], None, INK, max(2, 4*k))
+
+@_kit
+def shopde(s, x, y, w=560, h=400, name="BÄCKEREI", shut=0.0, col=(170, 122, 88), goods="bread", card=None, cardc=CREAM):
+    """A German shopfront standing on y, left edge at x: name board, one big window with goods, the door on the right.
+    shut 0..1 pulls a roller shutter down over window and door. card = words on a price card standing in the window. Returns the window box (x0, y0, x1, y1)."""
+    s.rect(x, y-h, x+w, y, col, INK, 7); s.rect(x+w*.05, y-h*.95, x+w*.95, y-h*.74, CREAM, INK, 6, 8); s.text(x+w/2, y-h*.852, name, min(h*.14, w*.84/max(4, len(name))*1.75))
+    wx0, wy0, wx1, wy1 = x+w*.06, y-h*.66, x+w*.62, y-h*.12; s.rect(wx0, wy0, wx1, wy1, (228, 238, 232), INK, 6)
+    for r in (0, 1):
+        sy = wy0+(wy1-wy0)*(.5+r*.46); s.line([(wx0+6, sy), (wx1-6, sy)], 6, (150, 108, 74))
+        if goods == "bread":
+            for i in range(3): s.ryeloaf(wx0+(wx1-wx0)*(.2+i*.3), sy-4, (wx1-wx0)/700)
+        elif goods == "grocer":
+            for i in range(4):
+                gx = wx0+(wx1-wx0)*(.14+i*.24); u = (wx1-wx0)/520
+                if (i+r) % 2: s.rect(gx-22*u, sy-64*u, gx+22*u, sy-3, (200, 120, 80), INK, 4, 6); s.rect(gx-16*u, sy-44*u, gx+16*u, sy-24*u, CREAM, INK, 3)
+                else: s.poly([(gx-26*u, sy-3), (gx-18*u, sy-52*u), (gx+18*u, sy-52*u), (gx+26*u, sy-3)], (214, 190, 140), INK, 4)
+    dx0, dx1 = x+w*.7, x+w*.92; s.rect(dx0, y-h*.66, dx1, y, (96, 70, 50), INK, 6, 4); s.rect(dx0+(dx1-dx0)*.18, y-h*.6, dx1-(dx1-dx0)*.18, y-h*.32, (228, 238, 232), INK, 4); s.ell(dx0+12, y-h*.3, dx0+28, y-h*.3+16, BRASS, INK, 3)
+    if card:
+        cw = max(150, s.tw(card, h*.085)+30); cx = (wx0+wx1)/2; cy = wy0+(wy1-wy0)*.24; s.rect(cx-cw/2, cy-h*.07, cx+cw/2, cy+h*.07, cardc, INK, 5, 6); s.text(cx, cy-2, card, h*.085)
+    if shut > 0:
+        for a0, a1, b0, b1 in ((wx0-6, wx1+6, wy0-6, wy1+6), (dx0-6, dx1+6, y-h*.66-6, y)):
+            yb = b0+(b1-b0)*min(1, shut); s.rect(a0, b0, a1, yb, SHUTC, INK, 6); yy = b0+16
+            while yy < yb-4: s.line([(a0+6, yy), (a1-6, yy)], 3, (112, 112, 108)); yy += 16
+    return (wx0, wy0, wx1, wy1)
+
+@_kit
+def clothbag(s, x, y, k=1.0, col=(176, 150, 120), notes=True):
+    """A cloth shopping bag hanging from a hand at (x, y), bundles of notes showing at the top."""
+    s.line([(x-26*k, y+44*k), (x, y), (x+26*k, y+44*k)], max(3, 6*k), INK)
+    if notes:
+        for i, dx in enumerate((-30, 0, 30)): s.rect(x+(dx-20)*k, y+(20+(i % 2)*10)*k, x+(dx+20)*k, y+70*k, NOTEC, INK, max(2, 4*k), 3*k)
+    s.poly([(x-56*k, y+44*k), (x+56*k, y+44*k), (x+70*k, y+170*k), (x+40*k, y+196*k), (x-40*k, y+196*k), (x-70*k, y+170*k)], col, INK, max(3, 6*k))
+    for dx in (-24, 14): s.line([(x+dx*k, y+70*k), (x+(dx+8)*k, y+170*k)], max(2, 4*k), tuple(int(v*.8) for v in col))
+
+@_kit
+def marks(s, x, y, n=6, k=1.0, c=NOTEC, band=RED):
+    """A stack of n bundles of paper marks standing on y, centred on x (no currency sign). Returns the y of the top."""
+    n = max(0, int(n))
+    for i in range(n): yy = y-i*13*k; s.rect(x-80*k, yy-16*k, x+80*k, yy, c, INK, max(3, 4*k), 3*k)
+    if n:
+        yy = y-(n-1)*13*k-16*k; s.poly([(x-80*k, yy), (x-56*k, yy-30*k), (x+104*k, yy-30*k), (x+80*k, yy)], c, INK, max(3, 4*k))
+        s.rect(x-14*k, yy, x+14*k, y, band, INK, max(2, 3*k)); s.poly([(x-14*k, yy), (x+10*k, yy-30*k), (x+38*k, yy-30*k), (x+14*k, yy)], band, INK, max(2, 3*k))
+    return y-n*13*k-30*k
+
+@_kit
+def mnote(s, x, y, w=300, t="1000", c=NOTEC, sub=None, tc=INK):
+    """A banknote centred on (x, y), w wide, with its figure t (and a word under it)."""
+    h = w*.5; s.rect(x-w/2, y-h/2, x+w/2, y+h/2, c, INK, max(3, w*.02), w*.02); s.rect(x-w*.46, y-h*.42, x+w*.46, y+h*.42, None, NOTED, max(2, w*.01), w*.015)
+    for sx in (-1, 1): s.ell(x+sx*w*.38-h*.1, y-h*.3-h*.1+h*.1, x+sx*w*.38+h*.1, y-h*.3+h*.1+h*.1, None, NOTED, max(2, w*.008))
+    s.text(x, y-(h*.1 if sub else h*.02), t, min(h*.5, w*.62/max(2, len(t))*1.9), tc)
+    if sub: s.text(x, y+h*.27, sub, h*.2, tc)
+
+@_kit
+def zeronote(s, x, y, w=1400, zeros=6, struck=0, c=NOTEC, lead="1", h=None, size=None):
+    """A wide banknote centred on (x, y) whose figure is `lead` followed by `zeros` noughts in groups of three; the last `struck` noughts are crossed out in red."""
+    h = h or w*.26; s.rect(x-w/2, y-h/2, x+w/2, y+h/2, c, INK, 8, 14); s.rect(x-w/2+22, y-h/2+22, x+w/2-22, y+h/2-22, None, NOTED, 4, 8)
+    d = lead+"0"*int(zeros); g = []
+    while len(d) > 3: g.insert(0, d[-3:]); d = d[:-3]
+    t = " ".join([d]+g); sz = size or min(h*.6, (w-110)/max(3, len(t))*2.05)
+    while s.tw(t, sz) > w-100: sz *= .96
+    tw = s.tw(t, sz); x0 = x-tw/2; s.text(x0, y-4, t, sz, INK, "lm")
+    if struck > 0:
+        cut = len(t); z = 0
+        while z < struck and cut > 0:
+            cut -= 1
+            if t[cut] == "0": z += 1
+        xs = x0+s.tw(t[:cut], sz) if cut else x0; s.line([(xs-6, y+sz*.12), (x0+tw+6, y-sz*.12)], max(8, sz*.12), RED)
+    return sz
+
+@_kit
+def handcart(s, x, y, k=1.0, sacks=3, flip=False, turn=0.0, col=WOOD):
+    """A ladder-sided handcart (Leiterwagen) standing on y, centred on x; the pull bar leads off in the direction of travel. sacks = sacks of notes riding in it."""
+    d = -1 if flip else 1; by = y-52*k
+    for i in range(int(sacks)):
+        if i < 3: s.sack(x+(-76+i*76)*k, by-6*k, .6*k, (206, 190, 150))
+        else: s.sack(x+(-38+(i-3)*76)*k, by-96*k, .6*k, (206, 190, 150))
+    s.poly([(x-150*k, by-84*k), (x+150*k, by-84*k), (x+124*k, by), (x-124*k, by)], None, INK, max(3, 7*k)); s.line([(x-137*k, by-42*k), (x+137*k, by-42*k)], max(3, 6*k), col)
+    for i in range(7): xx = x+(-124+i*41.3)*k; s.line([(xx+(xx-x)*.21, by-84*k), (xx, by)], max(3, 6*k), col)
+    s.line([(x-124*k, by), (x+124*k, by)], max(4, 10*k), INK); s.line([(x-124*k, by), (x+124*k, by)], max(2, 6*k), col)
+    for wx in (-86, 86):
+        cx, cy, r = x+wx*k, y-34*k, 34*k; s.ell(cx-r, cy-r, cx+r, cy+r, (120, 90, 64), INK, max(3, 6*k))
+        for a in range(0, 180, 45): ca, sa = math.cos(math.radians(a)+turn), math.sin(math.radians(a)+turn); s.line([(cx-r*.8*ca, cy-r*.8*sa), (cx+r*.8*ca, cy+r*.8*sa)], max(2, 4*k))
+        s.ell(cx-7*k, cy-7*k, cx+7*k, cy+7*k, INK, None)
+    hx, hy = x+d*250*k, y-150*k; s.line([(x+d*124*k, by-10*k), (hx, hy)], max(3, 8*k), col); s.line([(hx-d*4*k, hy-22*k), (hx+d*4*k, hy+22*k)], max(3, 8*k), INK)
+    return (hx, hy)
+
+@_kit
+def briefcase(s, x, y, k=1.0, open=0.0, notes=0, col=(120, 78, 50)):
+    """A leather briefcase standing on y, centred on x. open 0..1 lifts the flap; notes = bundles showing inside."""
+    if open > 0:
+        s.poly([(x-80*k, y-100*k), (x-58*k, y-(104+96*open)*k), (x+104*k, y-(104+96*open)*k), (x+80*k, y-100*k)], tuple(int(v*.8) for v in col), INK, max(3, 6*k))
+        for i in range(int(notes)): nx = x+(-56+i*28)*k; s.rect(nx-13*k, y-(150+(i % 2)*16)*k*min(1, open*1.3), nx+13*k, y-70*k, NOTEC, INK, max(2, 4*k), 2*k); s.line([(nx-13*k, y-128*k), (nx+13*k, y-128*k)], max(2, 5*k), RED)
+    s.rect(x-80*k, y-104*k, x+80*k, y, col, INK, max(3, 6*k), 10*k)
+    if open <= 0: s.rect(x-80*k, y-104*k, x+80*k, y-52*k, tuple(int(v*.86) for v in col), INK, max(3, 6*k), 10*k); s.rect(x-12*k, y-62*k, x+12*k, y-40*k, BRASS, INK, max(2, 3*k)); s.d.arc([(x-30*k)*S, (y-134*k)*S, (x+30*k)*S, (y-84*k)*S], 180, 360, fill=INK, width=int(max(4, 9*k)*S))
+
+@_kit
+def taxi(s, x, y, k=1.0, flip=False, turn=0.0, load=0, col=CABC):
+    """A motor cab of the early 1920s standing on y, centred on x: upright cabin, long bonnet, spoked wheels, a roof rack. load = how many things ride on the rack (cheeses and sacks)."""
+    d = -1 if flip else 1; X = lambda v: x+d*v*k
+    def box(a, b, y0, y1, f, r=6): s.rect(min(X(a), X(b)), y-y1*k, max(X(a), X(b)), y-y0*k, f, INK, max(3, 6*k), r*k)
+    box(-190, 60, 50, 230, col); box(60, 190, 50, 150, col, 4); box(190, 204, 60, 146, (150, 150, 156), 2)
+    box(-170, -70, 130, 212, (206, 222, 226)); box(-50, 44, 130, 212, (206, 222, 226)); s.line([(X(-60), y-50*k), (X(-60), y-230*k)], max(2, 4*k))
+    box(-200, 70, 230, 244, (40, 40, 46), 3)
+    for a in (-170, -60, 50): s.line([(X(a), y-244*k), (X(a), y-268*k)], max(3, 6*k)); 
+    s.line([(X(-186), y-268*k), (X(66), y-268*k)], max(3, 7*k))
+    for i in range(int(load)):
+        lx = X(-150+i*66)
+        if i % 2 == 0: s.cheese(lx, y-272*k, .5*k)
+        else: s.sack(lx, y-272*k, .42*k)
+    s.poly([(X(-216), y-56*k), (X(-110), y-56*k), (X(-110), y-40*k), (X(-216), y-40*k)], (40, 40, 46), INK, max(2, 4*k)); s.poly([(X(110), y-56*k), (X(214), y-56*k), (X(214), y-40*k), (X(110), y-40*k)], (40, 40, 46), INK, max(2, 4*k))
+    for wx in (-130, 130):
+        cx, cy, r = X(wx), y-44*k, 44*k; s.ell(cx-r, cy-r, cx+r, cy+r, (40, 40, 46), INK, max(3, 6*k)); s.ell(cx-r*.66, cy-r*.66, cx+r*.66, cy+r*.66, (190, 170, 130), INK, max(2, 4*k))
+        for a in range(0, 180, 30): ca, sa = math.cos(math.radians(a)+turn*d), math.sin(math.radians(a)+turn*d); s.line([(cx-r*.62*ca, cy-r*.62*sa), (cx+r*.62*ca, cy+r*.62*sa)], max(2, 3*k))
+        s.ell(cx-8*k, cy-8*k, cx+8*k, cy+8*k, INK, None)
+    s.ell(X(204)-12*k, y-120*k-12*k, X(204)+12*k, y-120*k+12*k, (252, 236, 170), INK, max(2, 4*k))
+
+@_kit
+def cheese(s, x, y, k=1.0, cut=True):
+    """A wheel of cheese standing on y."""
+    s.rect(x-110*k, y-70*k, x+110*k, y-18*k, CHEESEC, None); s.ell(x-110*k, y-40*k, x+110*k, y, CHEESEC, INK, max(3, 6*k)); s.rect(x-106*k, y-70*k, x+106*k, y-20*k, CHEESEC, None)
+    s.line([(x-110*k, y-70*k), (x-110*k, y-20*k)], max(3, 6*k)); s.line([(x+110*k, y-70*k), (x+110*k, y-20*k)], max(3, 6*k)); s.ell(x-110*k, y-92*k, x+110*k, y-48*k, (250, 224, 130), INK, max(3, 6*k))
+    if cut: s.poly([(x, y-70*k), (x+60*k, y-50*k), (x+96*k, y-60*k)], (226, 180, 70), INK, max(2, 4*k))
+
+@_kit
+def hamleg(s, x, y, k=1.0, flip=False):
+    """A whole ham lying on y."""
+    d = -1 if flip else 1; s.rect(min(x+d*70*k, x+d*150*k), y-52*k, max(x+d*70*k, x+d*150*k), y-30*k, BONEC, INK, max(3, 5*k), 8*k)
+    s.ell(x-100*k, y-100*k, x+100*k, y, HAMC, INK, max(3, 6*k)); s.ell(x-d*96*k-0, y-84*k, x-d*40*k, y-16*k, (236, 180, 160), INK, max(2, 4*k)) if not flip else s.ell(x+40*k, y-84*k, x+96*k, y-16*k, (236, 180, 160), INK, max(2, 4*k))
+
+@_kit
+def potatoes(s, x, y, k=1.0, n=7):
+    """A heap of potatoes on y."""
+    for i in range(n):
+        px = x+((i*53) % 150-75)*k; py = y-(i % 3)*26*k-((i*31) % 9)*k; s.ell(px-30*k, py-40*k, px+30*k, py, (190, 150, 100), INK, max(2, 5*k))
+
+@_kit
+def cup(s, x, y, k=1.0, t=0.0, steam=True, full=True):
+    """A coffee cup on its saucer, standing on y."""
+    s.ell(x-70*k, y-16*k, x+70*k, y+6*k, WHITE, INK, max(3, 5*k)); s.poly([(x-44*k, y-80*k), (x+44*k, y-80*k), (x+34*k, y-10*k), (x-34*k, y-10*k)], WHITE, INK, max(3, 5*k))
+    s.ell(x-44*k, y-92*k, x+44*k, y-68*k, (96, 62, 40) if full else WHITE, INK, max(3, 5*k)); s.d.arc([(x+30*k)*S, (y-70*k)*S, (x+74*k)*S, (y-26*k)*S], 270, 90, fill=INK, width=int(max(3, 6*k)*S))
+    if steam and full:
+        for i in (-1, 1): s.line([(x+i*14*k+6*k*math.sin(t*3+q*2+i), y-100*k-q*26*k) for q in range(4)], max(2, 4*k), (170, 170, 170))
+
+@_kit
+def cafetable(s, x, y, k=1.0, col=WHITE):
+    """A small round café table standing on y."""
+    s.line([(x, y-150*k), (x, y-10*k)], max(4, 12*k), (70, 64, 60)); s.line([(x-60*k, y), (x, y-22*k), (x+60*k, y)], max(4, 10*k), (70, 64, 60)); s.ell(x-130*k, y-176*k, x+130*k, y-136*k, col, INK, max(3, 6*k))
+
+@_kit
+def priceboard(s, x, y, w=520, h=300, rows=(), title=None, size=None):
+    """A chalk price board centred on (x, y). rows = [(item, price)]; a price of None leaves a wiped smear."""
+    s.rect(x-w/2-12, y-h/2-12, x+w/2+12, y+h/2+12, WOOD, INK, 6, 6); s.rect(x-w/2, y-h/2, x+w/2, y+h/2, (56, 70, 64), INK, 5)
+    n = len(rows)+(1 if title else 0); sz = size or min(64, (h-30)/max(1, n)*.7); yy = y-h/2+sz*.9
+    if title: s.text(x, yy, title, sz*.9, (226, 236, 224)); yy += sz*1.35
+    for item, price in rows:
+        s.text(x-w/2+26, yy, item, sz, PAPER, "lm")
+        if price is None: s.ell(x+w/2-190, yy-sz*.4, x+w/2-24, yy+sz*.4, (104, 116, 110), None)
+        else: s.text(x+w/2-26, yy, price, sz, (252, 236, 150), "rm")
+        yy += sz*1.35
+
+@_kit
+def press(s, x, y, k=1.0, t=0.0, out=3):
+    """A banknote printing press standing on y, centred on x: a paper roll on the left, two cylinders, printed notes leaving on the right."""
+    s.rect(x-210*k, y-70*k, x+210*k, y, PRESSC, INK, max(3, 7*k), 6*k); s.rect(x-150*k, y-330*k, x-110*k, y-70*k, PRESSC, INK, max(3, 6*k)); s.rect(x+110*k, y-330*k, x+150*k, y-70*k, PRESSC, INK, max(3, 6*k)); s.rect(x-170*k, y-360*k, x+170*k, y-320*k, PRESSC, INK, max(3, 6*k), 6*k)
+    rx, ry = x-320*k, y-150*k; s.line([(rx, y), (rx, ry)], max(4, 12*k), (70, 64, 60)); s.ell(rx-84*k, ry-84*k, rx+84*k, ry+84*k, NOTEC, INK, max(3, 6*k)); s.ell(rx-22*k, ry-22*k, rx+22*k, ry+22*k, (70, 64, 60), INK, max(2, 4*k))
+    pts = [(rx+30*k, ry-78*k), (x-70*k, y-262*k), (x+70*k, y-150*k), (x+250*k, y-150*k)]; s.line(pts, max(6, 22*k), INK); s.line(pts, max(4, 16*k), NOTEC)
+    for i, (cx, cy) in enumerate(((x-10*k, y-250*k), (x+10*k, y-150*k))):
+        r = 62*k; s.ell(cx-r, cy-r, cx+r, cy+r, (170, 176, 190), INK, max(3, 6*k))
+        for a in range(0, 180, 60): ca, sa = math.cos(math.radians(a)+t*(3 if i == 0 else -3)), math.sin(math.radians(a)+t*(3 if i == 0 else -3)); s.line([(cx-r*.7*ca, cy-r*.7*sa), (cx+r*.7*ca, cy+r*.7*sa)], max(2, 5*k), (90, 96, 110))
+    for i in range(int(out)):
+        q = ((t*.9+i/max(1, out)) % 1); nx = x+(250+q*230)*k; ny = y-150*k+q*q*120*k; s.rect(nx-44*k, ny-24*k, nx+44*k, ny+24*k, NOTEC, INK, max(2, 4*k), 3*k); s.rect(nx-34*k, ny-15*k, nx+34*k, ny+15*k, None, NOTED, max(2, 3*k), 2*k); s.ell(nx-8*k, ny-8*k, nx+8*k, ny+8*k, None, NOTED, max(2, 3*k))
+
+@_kit
+def sparbuch(s, x, y, k=1.0, open=0.0, amt=None, word="SPARBUCH"):
+    """A savings book centred on (x, y): shut it shows its cover, open (open > .5) it shows two ruled pages and, if given, the balance."""
+    if open < .5:
+        s.rect(x-110*k, y-150*k, x+110*k, y+150*k, SPARC, INK, max(3, 7*k), 8*k); s.rect(x-110*k, y-150*k, x-84*k, y+150*k, tuple(int(v*.7) for v in SPARC), INK, max(3, 5*k), 4*k)
+        s.rect(x-64*k, y-90*k, x+90*k, y-10*k, CREAM, INK, max(2, 5*k), 6*k); s.text(x+13*k, y-52*k, word, 34*k)
+        return
+    s.poly([(x-230*k, y-140*k), (x, y-120*k), (x+230*k, y-140*k), (x+230*k, y+130*k), (x, y+150*k), (x-230*k, y+130*k)], CREAM, INK, max(3, 7*k)); s.line([(x, y-120*k), (x, y+150*k)], max(3, 6*k))
+    for sgn in (-1, 1):
+        for i in range(5 if (sgn < 0 or not amt) else 2): s.line([(x+sgn*30*k, y-80*k+i*42*k), (x+sgn*200*k, y-88*k+i*42*k)], max(2, 4*k), (170, 160, 140))
+    if amt: s.text(x+116*k, y+52*k, amt, 54*k, RED)
+
+@_kit
+def notgeld(s, x, y, k=1.0, kind="rye", word=None, c=CREAM):
+    """An emergency note made out in goods, centred on (x, y): a little picture of the thing it stands for, and (if given) one word."""
+    s.rect(x-190*k, y-110*k, x+190*k, y+110*k, c, INK, max(3, 6*k), 6*k); s.rect(x-172*k, y-92*k, x+172*k, y+92*k, None, NOTED, max(2, 4*k), 4*k); px = x-84*k if word else x; py = y+10*k
+    if kind == "rye":
+        for i in range(-2, 3):
+            s.line([(px+i*10*k, py+62*k), (px+i*22*k, py-56*k)], max(2, 5*k), (190, 150, 60))
+            for j in range(3): s.ell(px+i*22*k-9*k, py-(56+j*16)*k-10*k+j*4*k, px+i*22*k+9*k, py-(56+j*16)*k+10*k+j*4*k, WHEATC, INK, max(2, 3*k))
+        s.line([(px-30*k, py+20*k), (px+30*k, py+20*k)], max(3, 8*k), RED)
+    elif kind == "coal":
+        for dx, dy, r in ((-36, 30, 36), (30, 34, 32), (0, -14, 38)): s.poly([(px+dx*k-r*k, py+dy*k+r*.5*k), (px+dx*k-r*.6*k, py+dy*k-r*.7*k), (px+dx*k+r*.5*k, py+dy*k-r*.8*k), (px+dx*k+r*k, py+dy*k+r*.2*k), (px+dx*k+r*.4*k, py+dy*k+r*.8*k)], COALC, INK, max(2, 5*k))
+    elif kind == "sugar":
+        s.poly([(px-46*k, py+64*k), (px, py-70*k), (px+46*k, py+64*k)], WHITE, INK, max(3, 6*k)); s.line([(px-30*k, py+20*k), (px+30*k, py+20*k)], max(3, 7*k), (120, 150, 200))
+    elif kind == "bacon":
+        s.rect(px-70*k, py-48*k, px+70*k, py+56*k, HAMC, INK, max(3, 6*k), 14*k)
+        for i in range(3): s.line([(px-58*k, py-22*k+i*26*k), (px+58*k, py-28*k+i*26*k)], max(4, 11*k), (246, 226, 214))
+    if word: s.text(x+84*k, y, word, min(56*k, 150*k/max(3, len(word))*1.9))
+
+@_kit
+def piano(s, x, y, k=1.0, col=PIANOC):
+    """An upright piano standing on y, centred on x."""
+    s.rect(x-210*k, y-330*k, x+210*k, y, col, INK, max(3, 7*k), 6*k); s.rect(x-226*k, y-350*k, x+226*k, y-322*k, col, INK, max(3, 6*k), 4*k)
+    s.rect(x-240*k, y-176*k, x+240*k, y-150*k, col, INK, max(3, 6*k), 4*k); s.rect(x-224*k, y-150*k, x+224*k, y-118*k, WHITE, INK, max(3, 5*k))
+    for i in range(1, 22):
+        kx = x-224*k+448*k*i/22; s.line([(kx, y-150*k), (kx, y-118*k)], max(1, 3*k))
+        if i % 7 not in (3, 0): s.rect(kx-6*k, y-150*k, kx+6*k, y-132*k, INK, None)
+    s.rect(x-90*k, y-290*k, x+90*k, y-200*k, CREAM, INK, max(2, 5*k)); 
+    for i in range(3): s.line([(x-70*k, y-270*k+i*24*k), (x+70*k, y-270*k+i*24*k)], max(1, 3*k), (150, 140, 128))
+    for sx in (-1, 1): s.rect(x+sx*200*k-12*k, y-118*k, x+sx*200*k+12*k, y, col, INK, max(3, 5*k))
+    for dx in (-24, 24): s.rect(x+dx*k-10*k, y-18*k, x+dx*k+10*k, y, BRASS, INK, max(2, 3*k))
+
+@_kit
+def tram(s, x, y, k=1.0, flip=False, wire=None, lit=False):
+    """A Berlin tram standing on y, centred on x. wire = y of the overhead wire its pole reaches up to."""
+    d = -1 if flip else 1
+    if wire is not None: s.line([(x-d*40*k, y-300*k), (x+d*120*k, wire)], max(3, 6*k)); s.ell(x+d*120*k-8*k, wire-8*k, x+d*120*k+8*k, wire+8*k, INK, None)
+    s.rect(x-330*k, y-290*k, x+330*k, y-262*k, (170, 150, 110), INK, max(3, 6*k), 10*k); s.rect(x-310*k, y-264*k, x+310*k, y-40*k, TRAMC, INK, max(3, 7*k), 10*k); s.rect(x-310*k, y-120*k, x+310*k, y-40*k, (244, 236, 214), INK, max(3, 6*k), 6*k)
+    for i in range(6): wx = x-250*k+i*100*k; s.rect(wx-38*k, y-240*k, wx+38*k, y-140*k, (252, 232, 160) if lit else (206, 222, 226), INK, max(2, 5*k), 4*k)
+    for wx in (-200, 200): cx = x+wx*k; s.ell(cx-34*k, y-52*k, cx+34*k, y+16*k, (60, 56, 54), INK, max(3, 5*k)); s.ell(cx-10*k, y-28*k, cx+10*k, y-8*k, GREY, None)
+    s.rect(x-320*k, y-44*k, x+320*k, y-24*k, (120, 104, 80), INK, max(2, 4*k)); s.ell(x+d*318*k-14*k, y-110*k, x+d*318*k+14*k, y-82*k, (252, 236, 170), INK, max(2, 4*k))
+
+@_kit
+def chest(s, x, y, k=1.0, open=0.0, col=WOOD):
+    """A chest of drawers standing on y, centred on x. open 0..1 pulls the top drawer out toward the right. Returns the middle of the open drawer's top edge."""
+    s.rect(x-170*k, y-330*k, x+170*k, y, col, INK, max(3, 7*k), 6*k); s.rect(x-186*k, y-350*k, x+186*k, y-324*k, col, INK, max(3, 6*k), 4*k)
+    for i in range(3):
+        yy = y-300*k+i*100*k
+        if i == 0 and open > 0: s.rect(x-150*k, yy, x+150*k, yy+80*k, (60, 44, 36), INK, max(2, 5*k), 4*k); continue
+        s.rect(x-150*k, yy, x+150*k, yy+80*k, None, INK, max(2, 5*k), 4*k)
+        for dx in (-80, 80): s.ell(x+dx*k-10*k, yy+30*k, x+dx*k+10*k, yy+50*k, BRASS, INK, max(2, 3*k))
+    for dx in (-150, 150): s.rect(x+dx*k-14*k, y, x+dx*k+14*k, y+18*k, col, INK, max(2, 4*k))
+    if open > 0:
+        ox = x+170*k+open*230*k-230*k*.0; x0 = x+170*k-40*k; yy = y-300*k
+        s.poly([(x0, yy+6*k), (x0+open*250*k, yy+6*k), (x0+open*250*k, yy+86*k), (x0, yy+86*k)], tuple(int(v*.9) for v in col), INK, max(3, 6*k))
+        s.rect(x0+open*250*k-14*k, yy-2*k, x0+open*250*k+14*k, yy+94*k, col, INK, max(3, 6*k), 4*k); s.ell(x0+open*250*k+10*k, yy+34*k, x0+open*250*k+32*k, yy+56*k, BRASS, INK, max(2, 3*k))
+        return (x0+open*125*k+20*k, yy+6*k)
+    return (x, y-300*k)
+
+@_kit
+def logs(s, x, y, k=1.0, n=3):
+    """A stack of timber, seen end on, standing on y."""
+    i = 0
+    for r in range(n):
+        for j in range(n-r):
+            cx = x+(j-(n-r-1)/2)*84*k; cy = y-40*k-r*72*k; s.ell(cx-40*k, cy-40*k, cx+40*k, cy+40*k, (196, 150, 100), INK, max(3, 6*k)); s.ell(cx-20*k, cy-20*k, cx+20*k, cy+20*k, None, (150, 108, 74), max(2, 4*k)); i += 1
+
+@_kit
+def coalheap(s, x, y, k=1.0):
+    """A heap of coal on y."""
+    s.poly([(x-170*k, y), (x-110*k, y-70*k), (x-40*k, y-130*k), (x+30*k, y-150*k), (x+110*k, y-80*k), (x+170*k, y)], COALC, INK, max(3, 7*k))
+    for dx, dy in ((-80, -40), (-20, -90), (50, -70), (0, -30), (90, -30)): s.line([(x+dx*k, y+dy*k), (x+(dx+26)*k, y+(dy-14)*k)], max(2, 5*k), (120, 112, 110))
+
+@_kit
+def potfield(s, y0, y1=H, n=8, vx=W/2, col=(126, 96, 70), leaf=(110, 156, 96), x0=-300, x1=W+300):
+    """A potato field: ridges running to a vanishing point, tufts of leaves along them."""
+    s.rect(0, y0, W, y1, col, None)
+    for i in range(n+1):
+        xb = x0+(x1-x0)*i/n; xt = vx+(xb-vx)*.16; s.line([(xt, y0), (xb, y1)], 5, (92, 68, 50))
+        if i < n:
+            for j in range(1, 7):
+                q = j/7; q = q*q; xa = (xt+(vx+((x0+(x1-x0)*(i+1)/n)-vx)*.16))/2; xc = (xb+x0+(x1-x0)*(i+1)/n)/2; px = xa+(xc-xa)*q; py = y0+(y1-y0)*q; r = 10+34*q
+                for dx in (-1, 0, 1): s.ell(px+dx*r*.7-r*.5, py-r*(1.1 if dx == 0 else .8), px+dx*r*.7+r*.5, py, leaf, INK, max(2, 3*q+2))
+
+# A sketch outline of Germany in 1923 (longitude, latitude), roughly drawn: enough to place the Ruhr, Berlin, Munich and Pomerania.
+GERMANY = {
+ "main": [(7.0, 53.3), (8.0, 53.7), (8.9, 53.9), (8.6, 54.9), (9.9, 54.8), (10.9, 54.4), (12.4, 54.4), (13.5, 54.6), (14.2, 53.9), (15.9, 54.3), (17.4, 54.8), (17.9, 54.8), (17.6, 54.2), (17.0, 53.5), (16.4, 53.1), (15.6, 52.6), (16.2, 51.9), (17.4, 51.3), (18.5, 51.0), (18.8, 50.3),
+          (17.9, 50.0), (16.9, 50.4), (16.3, 50.6), (15.0, 50.9), (14.3, 51.0), (12.9, 50.4), (12.1, 50.3), (12.5, 49.7), (13.8, 48.8), (13.0, 48.3), (12.9, 47.6), (11.0, 47.4), (10.2, 47.3), (9.6, 47.5), (8.6, 47.7), (7.6, 47.6), (7.6, 48.3), (8.2, 49.0), (7.4, 49.2), (6.4, 49.5),
+          (6.1, 50.1), (6.0, 50.8), (6.0, 51.8), (6.7, 51.9), (7.0, 52.3), (7.1, 53.0)],
+ "eastprussia": [(19.3, 54.3), (19.9, 54.5), (20.0, 54.9), (21.2, 55.2), (22.2, 55.0), (22.8, 54.4), (22.6, 53.8), (21.6, 53.4), (20.4, 53.2), (19.6, 53.4), (19.0, 53.9)]}
+GERPLACES = {"BERLIN": (13.4, 52.5), "RUHR": (7.2, 51.5), "MUNICH": (11.6, 48.1), "POMERANIA": (15.6, 53.8), "KEHL": (7.8, 48.6), "DRESDEN": (13.7, 51.05), "WASSERBURG": (12.2, 48.06), "BAVARIA": (11.8, 48.9)}
+
+# The land around Germany, as one rough shape: the North Sea coast, Jutland, the Baltic shore, and everything south of them.
+AROUND = [(-12, 30), (-12, 48.3), (-4.7, 48.4), (-1.2, 48.6), (-1.8, 49.7), (1.5, 50.1), (1.6, 50.9), (3.2, 51.3), (4, 52), (4.8, 53.2), (7.0, 53.4), (8.0, 53.7), (8.9, 53.9), (8.6, 54.9), (8.2, 56), (8.1, 57.1), (10.6, 57.7), (10.3, 56.5), (10.9, 56.3), (10, 55.5),
+          (9.9, 54.8), (10.9, 54.4), (12.4, 54.4), (13.5, 54.6), (14.2, 53.9), (15.9, 54.3), (17.4, 54.8), (18.4, 54.8), (18.8, 54.4), (19.3, 54.3), (19.9, 54.5), (20.0, 54.9), (21.2, 55.2), (21, 57), (22, 57.6), (24, 57.2), (24.5, 58.3), (23.5, 59.2), (28, 59.5), (40, 60), (40, 30)]
+
+@_kit
+def germap(s, lonc=12.0, latc=51.0, sy=120.0, land=(222, 214, 180), cx=W/2, cy=H/2, lw=7, around=(236, 232, 218)):
+    """Sketch map of Germany in 1923 (not to scale; borders roughly drawn). sy = pixels per degree of latitude; a degree of longitude is drawn .62 as wide. Returns P(lon, lat) -> screen point."""
+    sx = sy*.62; P = lambda lon, lat: (cx+(lon-lonc)*sx, cy-(lat-latc)*sy)
+    if around: s.poly([P(lon, lat) for lon, lat in AROUND], around, (150, 160, 150), max(3, lw*.5))   # the neighbouring countries, as plain land, so that Germany is not an island
+    for name, pts in GERMANY.items(): s.poly([P(lon, lat) for lon, lat in pts], land, INK, lw)
+    return P
